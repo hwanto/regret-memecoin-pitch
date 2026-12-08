@@ -25,6 +25,12 @@ def prepare_directory(path):
 
 def deliver_pitch():
     """Write the pitch line byte-exact and lock the file to mode 0644."""
+    if not PITCH_LINE:
+        raise ValueError("Pitch line is empty; nothing to write")
+    if len(PITCH_LINE) > 160:
+        raise ValueError(
+            f"Pitch line is {len(PITCH_LINE)} characters; gate allows at most 160"
+        )
     prepare_directory(DESTINATION)
     payload = PITCH_LINE.encode("utf-8")
     with open(DESTINATION, "wb") as handle:
