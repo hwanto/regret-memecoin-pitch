@@ -1,23 +1,38 @@
 #!/usr/bin/env python3
-"""Entry program for the One-Line Memecoin Pitch bounty.
+"""REGRET memecoin pitch — make.fun entry program.
 
-It emits the single-sentence pitch for REGRET, an invented memecoin,
-into /output/entry.txt, where the make.fun gate reads it.
+Writes the single-sentence pitch for the invented REGRET memecoin to
+/output/entry.txt, exactly as the bounty expects, with no trailing
+newline so the file holds precisely the 81-character line.
 Standard library only.
 """
 
 import os
+import stat
 
-PITCH = "REGRET: the only asset guaranteed to go down, so every loss is technically a win."
 
-def emit_pitch():
-    """Persist the pitch line as the entry artifact."""
-    os.makedirs("/output", exist_ok=True)
-    destination = os.path.join("/output", "entry.txt")
-    with open(destination, "w", encoding="utf-8", newline="") as handle:
-        handle.write(PITCH)
-    os.chmod(destination, 0o644)
+PITCH_LINE = "REGRET: the only asset guaranteed to go down, so every loss is technically a win."
+
+DESTINATION = "/output/entry.txt"
+
+
+def prepare_directory(path):
+    """Create the folder holding the destination file when missing."""
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+
+
+def deliver_pitch():
+    """Write the pitch line byte-exact and lock the file to mode 0644."""
+    prepare_directory(DESTINATION)
+    payload = PITCH_LINE.encode("utf-8")
+    with open(DESTINATION, "wb") as handle:
+        handle.write(payload)
+    os.chmod(DESTINATION, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+    return len(payload)
 
 
 if __name__ == "__main__":
-    emit_pitch()
+    written = deliver_pitch()
+    print(f"Wrote {written} bytes to {DESTINATION}")
